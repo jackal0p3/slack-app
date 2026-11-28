@@ -9,6 +9,7 @@ export const WORK_TYPE_OPTIONS = [
   { value: "work_from_home", title: "在宅勤務" },
   { value: "in_office", title: "出社" },
   { value: "flextime", title: "時差出勤" },
+  { value: "other", title: "その他" },
 ] as const;
 
 /**
