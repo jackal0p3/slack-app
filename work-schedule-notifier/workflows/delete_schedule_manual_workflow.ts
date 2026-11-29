@@ -1,6 +1,7 @@
 import { DefineWorkflow, Schema } from "deno-slack-sdk/mod.ts";
 import { OpenDeleteScheduleModalFunction } from "../functions/open_delete_schedule_modal_function.ts";
 import { DeleteScheduleManualFunction } from "../functions/delete_schedule_manual_function.ts";
+import { PostMessageFunction } from "../functions/post_message_function.ts";
 
 /**
  * 登録された勤怠予定を削除するワークフロー
@@ -42,20 +43,26 @@ const inputFormStep = DeleteScheduleManualWorkflow.addStep(
 
 /**
  * Step2：
- * モーダルで選択された勤怠予定を Datastore から削除し、削除完了メッセージを Slack チャンネルに投稿する
+ * モーダルで選択された勤怠予定を Datastore から削除し、削除完了メッセージを生成する
  *
- * 勤怠予定が選択されなかった場合（キャンセル、または未登録）は何もしない。
- * 
- * 本来は「削除処理」と「削除完了メッセージの投稿」を別ステップに分けたいが、
- * キャンセルや未登録の場合に後続ステップをスキップする制御が必要になり、処理が複雑になる。
- * これを避けるため、両方を同じステップで実行している。
+ * 勤怠予定が選択されなかった場合（キャンセル、または未登録）は削除せず、is_skipped: true を返す。
  */
-DeleteScheduleManualWorkflow.addStep(
+const deleteScheduleStep = DeleteScheduleManualWorkflow.addStep(
   DeleteScheduleManualFunction,
   {
     user: DeleteScheduleManualWorkflow.inputs.user,
     schedule_id: inputFormStep.outputs.selected_schedule_id,
   },
 );
+
+/**
+ * Step3：
+ * 勤怠予定の削除完了メッセージをチャンネル（環境変数 NOTICE_CHANNEL_ID）に投稿する
+ * （削除を行わなかった場合は投稿しない）
+ */
+DeleteScheduleManualWorkflow.addStep(PostMessageFunction, {
+  message: deleteScheduleStep.outputs.deleted_schedule_message,
+  skip_post: deleteScheduleStep.outputs.is_skipped,
+});
 
 export default DeleteScheduleManualWorkflow;
