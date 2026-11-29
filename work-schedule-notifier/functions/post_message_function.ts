@@ -18,6 +18,10 @@ export const PostMessageFunction = DefineFunction({
       message: {
         type: Schema.types.string,
       },
+      /** 投稿をスキップするかどうか（省略時はスキップしない） */
+      skip_post: {
+        type: Schema.types.boolean,
+      },
     },
     required: ["message"],
   },
@@ -39,6 +43,12 @@ export const PostMessageFunction = DefineFunction({
 export default SlackFunction(
   PostMessageFunction,
   async ({ inputs, client, env }) => {
+
+    // 投稿をスキップする指定の場合は、何もせずに正常終了する
+    // NOTE: ワークフローではステップの条件分岐ができないため、関数側でスキップする
+    if (inputs.skip_post) {
+      return { outputs: {} };
+    }
 
     // 投稿先のチャンネルを取得する
     const channel = getNoticeChannelId(env);

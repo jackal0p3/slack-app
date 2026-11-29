@@ -28,9 +28,11 @@ const getScheduleListStep = NoticeScheduleJobWorkflow.addStep(
 /**
  * Step2：
  * 通知先チャンネル（環境変数 NOTICE_CHANNEL_ID）に投稿する
+ * （当日の勤怠予定がない場合は投稿しない）
  */
 NoticeScheduleJobWorkflow.addStep(PostMessageFunction, {
   message: getScheduleListStep.outputs.today_schedule_list_message,
+  skip_post: getScheduleListStep.outputs.is_empty,
 });
 
 export default NoticeScheduleJobWorkflow;

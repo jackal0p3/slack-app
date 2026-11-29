@@ -16,7 +16,8 @@ const noticeScheduleJobTrigger: Trigger<
   schedule: {
     start_time: "2026-12-01T08:55:00+09:00", // スケジュール開始日時
     // NOTE: 省略すると UTC で曜日（on_days）が判定されてしまうため、明示する
-    //       例) JST の月曜朝が「日曜」扱いでスキップされるため、明示する。   timezone: "Asia/Tokyo",
+    //       例) JST の月曜朝が「日曜」扱いでスキップされるため、明示する。
+    timezone: "Asia/Tokyo",
     frequency: {
       type: "weekly",
       on_days: [
