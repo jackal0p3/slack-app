@@ -4,6 +4,9 @@ import {
   NOTICE_CHANNEL_NOT_SET_ERROR,
 } from "../utils/notice_channel.ts";
 
+/** メッセージ投稿時のユーザー表示名 */
+const DISPLAY_POST_USER_NAME = "勤怠連絡";
+
 /**
  * チャンネルにエフェメラルメッセージを投稿する関数
  */
@@ -55,6 +58,7 @@ export default SlackFunction(
       channel,
       user: inputs.user,
       text: inputs.message,
+      username: DISPLAY_POST_USER_NAME,
     });
 
     if (!postResponse.ok) {

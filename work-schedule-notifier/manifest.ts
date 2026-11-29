@@ -48,5 +48,6 @@ export default Manifest({
     "chat:write.public",
     "datastore:read",
     "datastore:write",
+    "chat:write.customize",
   ],
 });
