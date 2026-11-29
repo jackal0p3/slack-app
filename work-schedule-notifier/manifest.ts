@@ -30,7 +30,7 @@ export default Manifest({
     CreateScheduleWorkflow,
     DeleteScheduleManualWorkflow,
     ShowScheduleListWorkflow,
-    //NoticeScheduleJobWorkflow,
+    NoticeScheduleJobWorkflow,
     //DeleteScheduleJobWorkflow,
   ],
   outgoingDomains: [],
