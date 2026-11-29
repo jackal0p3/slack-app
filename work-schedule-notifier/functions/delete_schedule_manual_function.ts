@@ -29,35 +29,48 @@ export const DeleteScheduleManualFunction = DefineFunction({
     required: ["user"],
   },
   output_parameters: {
-    properties: {},
-    required: [],
+    properties: {
+      /** 削除完了メッセージ（mrkdwn 形式） */
+      deleted_schedule_message: {
+        type: Schema.types.string,
+      },
+      /** 削除を行わなかったかどうか（キャンセル操作時または勤怠予定が未登録の場合は true） */
+      is_skipped: {
+        type: Schema.types.boolean,
+      },
+    },
+    required: ["deleted_schedule_message", "is_skipped"],
   },
 });
 
 /**
- * 対象の勤怠予定を Datastore から削除し、削除完了メッセージを通知先チャンネル（環境変数 NOTICE_CHANNEL_ID）に投稿する
+ * 対象の勤怠予定を Datastore から削除し、削除完了メッセージを返却する
  *
  * NOTE: ワークフローには条件分岐がなく、後続ステップをスキップできないため、
- *       メッセージの投稿は SendMessage ステップではなくこの関数の中で行う。
+ *       削除を行わなかった場合は is_skipped: true を返し、後続の投稿ステップ（PostMessageFunction）で投稿をスキップさせる。
  *
  * @param {Object} inputs input_parameters
  * @param {Object} client Slack API クライアント
  * @param {Object} env 環境変数
  *
- * @returns {Promise<{outputs: {schedule_id?: string}} | {error: string}>}
+ * @returns {Promise<{outputs: {deleted_schedule_message: string, is_skipped: boolean}} | {error: string}>}
  */
 export default SlackFunction(
   DeleteScheduleManualFunction,
   async ({ inputs, client, env }) => {
-    // 前ステップで操作キャンセルまたは勤怠予定が未登録だった場合は、何も処理せずに終了する。
+    // 前ステップで操作キャンセルまたは勤怠予定が未登録だった場合は、削除せずに終了する。
     if (!inputs.schedule_id) {
-      return { outputs: {} };
+      return {
+        outputs: {
+          deleted_schedule_message: "",
+          is_skipped: true,
+        },
+      };
     }
 
-    // 削除完了メッセージの投稿先を取得する
-    // NOTE: 削除後に投稿先が無いことに気づくのを防ぐため、Datastore の操作より前にチェックする。
-    const noticeChannelId = getNoticeChannelId(env);
-    if (!noticeChannelId) {
+    // 削除完了メッセージの投稿先が設定されているかチェックする
+    // NOTE: 投稿は後続ステップで行うが、削除後に投稿先が無いことに気づくのを防ぐため、Datastore の操作より前にチェックする。
+    if (!getNoticeChannelId(env)) {
       return { error: NOTICE_CHANNEL_NOT_SET_ERROR };
     }
 
@@ -115,19 +128,13 @@ export default SlackFunction(
       messageLines.push(`>詳細： ${targetSchedule.detail}`);
     }
 
-    // 削除完了メッセージを投稿する
-    const postResponse = await client.chat.postMessage({
-      channel: noticeChannelId,
-      text: messageLines.join("\n"),
-    });
+    const deletedScheduleMessage = messageLines.join("\n");
 
-    if (!postResponse.ok) {
-      return {
-        error:
-          `削除完了メッセージの投稿に失敗しました。: ${postResponse.error}`,
-      };
-    }
-
-    return { outputs: {} };
+    return {
+      outputs: {
+        deleted_schedule_message: deletedScheduleMessage,
+        is_skipped: false,
+      },
+    };
   },
 );
