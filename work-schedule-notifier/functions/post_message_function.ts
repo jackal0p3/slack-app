@@ -5,7 +5,7 @@ import {
 } from "../utils/notice_channel.ts";
 
 /** メッセージ投稿時のユーザー表示名 */
-const DISPLAY_POST_USER_NAME = "勤怠連絡";
+const DISPLAY_POST_USER_NAME = "勤怠れんらく";
 
 /**
  * チャンネルにメッセージを投稿する関数
