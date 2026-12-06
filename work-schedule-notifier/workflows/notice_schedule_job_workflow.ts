@@ -3,12 +3,11 @@ import { GetTodayScheduleFunction } from "../functions/get_today_schedule_list_f
 import { PostMessageFunction } from "../functions/post_message_function.ts";
 
 /**
- * 未実装
  * 勤怠予定をお知らせするワークフロー
  */
 const NoticeScheduleJobWorkflow = DefineWorkflow({
   callback_id: "notice_schedule_job_workflow",
-  title: "勤怠予定のお知らせ",
+  title: "勤怠予定のお知らせ(job)",
   description: "",
   input_parameters: {
     properties: {},

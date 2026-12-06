@@ -9,7 +9,7 @@ const noticeScheduleJobTrigger: Trigger<
   typeof NoticeScheduleJobWorkflow.definition
 > = {
   type: TriggerTypes.Scheduled,
-  name: "勤怠予定のお知らせ",
+  name: "勤怠予定のお知らせ(job)",
   description: "当日の勤怠予定をお知らせします。",
   workflow: `#/workflows/${NoticeScheduleJobWorkflow.definition.callback_id}`,
   inputs: {},
