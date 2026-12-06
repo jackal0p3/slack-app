@@ -15,15 +15,15 @@ export default Manifest({
   //       Slack の username に変換可能な文字列（半角英数字、-、_）を指定する必要がある。
   //       日本語など username に使用できない文字を `displayName` に指定すると、`slack run` 実行時に `bad_username` エラーになる。
   //       公式リファレンス：https://docs.slack.dev/reference/app-manifest/
-  name: "勤怠連絡",
+  name: "勤怠れんらく",
   displayName: "work-schedule-notifier",
   description: "登録された勤怠予定を Slack チャンネルでお知らせします。",
   longDescription: `本アプリでは、以下の機能を利用できます。
 ・勤怠予定の登録・削除
-・登録された勤怠予定の確認（一覧表示）
+・登録された勤怠予定の確認
 ・登録された勤怠予定の Slack チャンネルへの通知（平日毎日）
 ・過去の勤怠予定の自動削除（平日毎日）
-　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　`,
+　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　　`,
   icon: "assets/app_icon.png",
   backgroundColor: "#8b9afc",
   workflows: [
