@@ -84,8 +84,8 @@ export default SlackFunction(
 
     if (own_schedules.length >= 1) {
       // 勤怠予定が登録されている場合
-      // 日付の降順に並べる（直近の予定を選びやすくするため、新しい日付を先頭に）
-      own_schedules.sort((a, b) => b.date.localeCompare(a.date));
+      // 日付の昇順に並べる
+      own_schedules.sort((a, b) => a.date.localeCompare(b.date));
 
       // モーダル表示用の選択肢一覧を作成する
       // 選択肢は最大 50 件、表示テキストは最大 75 文字までとする（Slack の static_select の上限のため）
